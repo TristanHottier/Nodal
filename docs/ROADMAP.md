@@ -180,6 +180,29 @@ Tristan's request (2026-11-26): a dictionary of Nodal's components inside the ap
 - `check-first-load.mjs` shows the editor's first load reaches no codex content.
 - The equation review is in the plan's "Equation review" section. The `v1.2.0` tag is Tristan's to create.
 
+## v1.3 milestones
+
+### M11 — Claude builds circuits through MCP (v1.3.0) · not started
+
+Tristan's request (2026-12-18): an MCP server, so that Claude can create a circuit directly in Nodal. The draft plan is [`docs/plans/2026-12-18-m11-mcp-draft.md`](plans/2026-12-18-m11-mcp-draft.md). A planning session turns it into a task-by-task plan, and Tristan approves that plan before any code.
+
+- **An MCP server for Nodal** that lets an AI client (Claude Desktop, Claude Code, or any MCP client) do four things:
+  - list the available parts, their pins and parameters, and read the codex entries;
+  - build a schematic: place parts, connect pins, set values, add analyses;
+  - check it with the same netlister and diagnostics the editor uses, and run a simulation with the same engine;
+  - hand the result to the user as a `.nodal.json` file and as a link that opens it in the web app.
+- **The web app opens a circuit from a link.** This fits the static site: there is still no backend (ADR 0004 stays). The imported project is validated like any other file, and the user confirms before it replaces the open project.
+- **The schematic Claude produces is readable:** parts on the grid, no overlaps, wires routed orthogonally or joined by net labels. It passes the netlister with no errors.
+- **One source of truth:** part types, pins, parameters and defaults come from the existing schema, symbols and parameter specs, with nothing duplicated.
+
+**Exit:**
+- An end-to-end test drives the MCP server over stdio. It builds a reference circuit from scratch, gets zero netlister errors, simulates it, and matches the existing golden or example value. Opening the returned link in the app (Playwright) shows the same netlist.
+- Every tool has input validation and clear errors. A test feeds it invalid parts, pins and values.
+- Imported links are size-limited, validated with Zod, never executed, and need user confirmation. An e2e test covers a malformed link and an oversized one.
+- Setup docs show how to install the server in Claude Desktop and Claude Code. A tested example session in the docs builds an RC low-pass.
+- No regression: the M8–M10 exit checks still pass, including Lighthouse on the Pages URL and the first-load guard (the import code must not bloat the editor's first load).
+- CHANGELOG `[1.3.0]`, version `1.3.0` in every pinned place, and the `v1.3.0` tag.
+
 ## After v1 (not designed yet)
 
 Listed to bound v1 scope. None of these is a commitment. Order is not fixed.
